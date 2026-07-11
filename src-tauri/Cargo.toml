@@ -1,0 +1,92 @@
+# MixMe desktop shell (Tauri v2).
+#
+# This crate hosts the renderer (the existing Vite + React app under /dist
+# at build time, http://localhost:1420 at dev time) inside a native window
+# and exposes a small set of commands the renderer needs but the browser
+# can't provide on its own — chiefly the OSC UDP bridge required for
+# live-connecting to a real M32R console.
+
+[package]
+name = "mixme"
+version = "1.0.0"
+description = "Offline scene editor for the Midas M32R digital mixer"
+authors = ["Sam Thayer"]
+edition = "2021"
+
+# Tauri builds the binary as a library on Android/iOS and an executable on
+# desktop. Keeping both crate types lets the same source compile for either
+# target if we ever want a mobile companion app.
+[lib]
+name = "mixme_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+tauri-plugin-fs = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# Async runtime — used by the OSC bridge for non-blocking UDP. Keeping the
+# feature set tight avoids dragging in tokio's full surface area for what is
+# essentially one socket.
+tokio = { version = "1", features = ["rt", "rt-multi-thread", "macros", "net", "sync", "time"] }
+# Lock-free shared state for the bridge — one writer (the recv loop) and one
+# reader (the renderer-bound emit task). Mutex<Option<UdpSocket>> is fine
+# here; we don't need anything fancier.
+once_cell = "1"
+# Error ergonomics inside the native LLM bridge. Kept internal — the
+# command surface still returns `Result<_, String>` so the renderer's
+# Tauri command bindings stay simple JSON-compatible shapes.
+anyhow = "1"
+
+# Native LLM backend (llama.cpp via Rust bindings). Gated behind the
+# `native-llm` feature so a plain `cargo check` / `cargo build` skips
+# the ~5-minute CMake + C++ compilation step on first build. Operators
+# who want the native backend rebuild with
+#   cargo build --release --features native-llm
+# from src-tauri/. The renderer surfaces a friendly banner when the
+# feature is off ("rebuild with --features native-llm"); WebLLM remains
+# available as the in-browser fallback in either case.
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies.llama-cpp-2]
+version = "0.1"
+optional = true
+
+# encoding_rs is the stateful UTF-8 decoder used by llama-cpp-2's
+# `token_to_piece` (the non-deprecated detokenize entry point). We hold
+# one decoder across the whole infer-output loop so multi-byte sequences
+# that straddle two token pieces decode correctly. The crate is already
+# transitively pulled in by llama-cpp-2; we declare it here as an
+# optional direct dep so it's accessible from our code under the same
+# feature gate.
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies.encoding_rs]
+version = "0.8"
+optional = true
+
+[features]
+# Expose the standard Tauri features — devtools in debug, custom protocol in
+# release — without listing every constituent feature here.
+default = ["custom-protocol"]
+custom-protocol = ["tauri/custom-protocol"]
+# Compile in the llama.cpp-backed native LLM bridge. Off by default for
+# the reasons above. The renderer's Setup → Local Agent panel detects
+# the feature state at runtime via `llm_status().featureEnabled` and
+# adjusts its UI accordingly.
+native-llm = ["dep:llama-cpp-2", "dep:encoding_rs"]
+
+[profile.release]
+# Smaller release artifacts. We trade a bit of compile time for dramatic
+# binary-size reductions.
+opt-level = "s"
+lto = true
+strip = true
+codegen-units = 1
+# NOTE: do NOT set `panic = "abort"` here. It builds fine for the bin target
+# (a plain `cargo build` only links the lib as an rlib), but `tauri build`
+# links the lib's cdylib/staticlib crate-types, and muda (Tauri's menu crate)
+# is only shipped in a form compatible with unwinding — so panic=abort fails
+# the bundle build with "linked panic runtime panic_unwind is not compiled
+# with this crate's panic strategy abort". The size win is marginal next to
+# opt-level=s + lto + strip; correctness of the actual installer wins.

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!--
+    MixMe placeholder app icon. The user should run
+      npx @tauri-apps/cli@latest icon src-tauri/icons/icon.svg
+    after the first install to generate the full PNG / .icns / .ico set
+    Tauri needs for the bundle. This file is the canonical source.
+  -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1f2734"/>
+      <stop offset="100%" stop-color="#0f141d"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3b82f6"/>
+      <stop offset="100%" stop-color="#1d4ed8"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Console background -->
+  <rect width="512" height="512" rx="96" fill="url(#bg)"/>
+
+  <!-- Stylized fader strips -->
+  <g transform="translate(96, 96)">
+    <rect x="0"   y="0" width="36" height="320" rx="8" fill="#2a3447"/>
+    <rect x="0"   y="180" width="36" height="40" rx="6" fill="url(#accent)"/>
+
+    <rect x="68"  y="0" width="36" height="320" rx="8" fill="#2a3447"/>
+    <rect x="68"  y="100" width="36" height="40" rx="6" fill="url(#accent)"/>
+
+    <rect x="136" y="0" width="36" height="320" rx="8" fill="#2a3447"/>
+    <rect x="136" y="220" width="36" height="40" rx="6" fill="url(#accent)"/>
+
+    <rect x="204" y="0" width="36" height="320" rx="8" fill="#2a3447"/>
+    <rect x="204" y="60" width="36" height="40" rx="6" fill="url(#accent)"/>
+
+    <rect x="272" y="0" width="36" height="320" rx="8" fill="#2a3447"/>
+    <rect x="272" y="140" width="36" height="40" rx="6" fill="url(#accent)"/>
+  </g>
+
+  <!-- "M" wordmark accent -->
+  <text x="256" y="468" text-anchor="middle"
+        font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
+        font-size="56" font-weight="800" fill="#e2e8f0" letter-spacing="-2">
+    MixMe
+  </text>
+</svg>

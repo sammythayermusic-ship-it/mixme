@@ -1,0 +1,6 @@
+# Tauri build artifacts — large, regenerated, never committed.
+/target/
+/gen/
+
+# OS junk
+.DS_Store

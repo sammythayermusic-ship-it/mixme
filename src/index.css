@@ -1,0 +1,553 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html, body, #root {
+  height: 100%;
+  margin: 0;
+  background: #050608;
+  color: #e2e6ef;
+  font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  overscroll-behavior: none;
+}
+
+/* Slim scrollbars */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #2a3445; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #3a4659; }
+
+/* ============================================================
+   Chassis — matte-black plate with a metallic outer frame.
+   On a real M32R the surface is set inside a darker bezel/rack
+   frame; we replicate that with two layers: an outer .hw-frame
+   gradient and the inner .hw-chassis where the panels live.
+   ============================================================ */
+.hw-frame {
+  background:
+    /* Brushed-metal-ish dark frame */
+    linear-gradient(180deg, #1d1d20 0%, #0e0e10 12%, #0a0a0c 88%, #1a1a1d 100%),
+    repeating-linear-gradient(90deg, rgba(255,255,255,0.018) 0 1px, transparent 1px 3px);
+  background-blend-mode: overlay;
+  position: relative;
+  border-top: 1px solid #2a2a2e;
+  border-bottom: 1px solid #050505;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.04),
+    inset 0 -1px 0 rgba(0,0,0,0.7);
+}
+.hw-frame::before, .hw-frame::after {
+  /* Side rack ears with mounting slots */
+  content: '';
+  position: absolute;
+  top: 12px;
+  bottom: 12px;
+  width: 14px;
+  background:
+    linear-gradient(90deg, #050505 0%, #1a1a1d 30%, #16161a 70%, #050505 100%);
+  border: 1px solid #050505;
+  box-shadow: inset 1px 0 0 rgba(255,255,255,0.04);
+}
+.hw-frame::before { left: 0; border-right: 1px solid #1a1a1d; }
+.hw-frame::after  { right: 0; border-left: 1px solid #1a1a1d; }
+
+/* Mounting holes on the rack ears */
+.hw-rack-holes {
+  position: absolute;
+  top: 0; bottom: 0;
+  width: 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  align-items: center;
+  padding: 24px 0;
+  pointer-events: none;
+  z-index: 2;
+}
+.hw-rack-holes--left  { left: 0; }
+.hw-rack-holes--right { right: 0; }
+.hw-rack-hole {
+  width: 5px;
+  height: 5px;
+  background: radial-gradient(circle at 35% 35%, #050505 0%, #000 60%, #1a1a1d 100%);
+  border: 1px solid #000;
+  border-radius: 50%;
+  box-shadow: inset 0 1px 1px rgba(0,0,0,0.9), 0 1px 0 rgba(255,255,255,0.04);
+}
+
+.hw-chassis {
+  /* Uniform anthracite — less vignette than before. The real M32R surface
+     is remarkably even-toned; the gradient I had was too dramatic. */
+  background:
+    linear-gradient(180deg, #131316 0%, #0e0e10 50%, #0a0a0c 100%);
+  position: relative;
+}
+.hw-chassis::before {
+  /* Vertical brushed-plastic grain — very subtle. Reads as fine vertical
+     ridges in the moulded panel material. Plus a tiny stipple for noise. */
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.008) 0,
+      rgba(255, 255, 255, 0.008) 1px,
+      transparent 1px,
+      transparent 2px
+    ),
+    radial-gradient(rgba(255, 255, 255, 0.01) 1px, transparent 1px);
+  background-size: 100% 100%, 5px 5px;
+  pointer-events: none;
+  z-index: 0;
+}
+.hw-chassis > * { position: relative; z-index: 1; }
+
+/* MIDAS-style brand mark — printed near the touchscreen area */
+.hw-brand {
+  font-family: 'Inter', sans-serif;
+  font-weight: 900;
+  font-size: 11px;
+  letter-spacing: 0.32em;
+  color: #f1f3f7;
+  text-shadow: 0 1px 0 rgba(0,0,0,0.8);
+  text-transform: uppercase;
+  user-select: none;
+}
+.hw-brand-sub {
+  font-family: 'Inter', sans-serif;
+  font-weight: 600;
+  font-size: 8px;
+  letter-spacing: 0.32em;
+  color: #8993a6;
+  text-transform: uppercase;
+  user-select: none;
+}
+
+/* ============================================================
+   Silkscreened panel — bright white outline on the chassis, label
+   printed center-top breaking the line. This is the dominant
+   visual fingerprint of the M32R: panels aren't raised cards, they
+   are areas of a single plate marked by white silkscreen ink.
+   ============================================================ */
+.hw-panel {
+  background: transparent;
+  border: 1px solid rgba(220, 224, 232, 0.34);
+  border-radius: 3px;
+  position: relative;
+}
+.hw-panel-tight {
+  border: 1px solid rgba(220, 224, 232, 0.22);
+}
+
+/* Section label — centered, breaks the top line. Reads as silkscreen ink. */
+.hw-section-label {
+  font-family: 'Inter', sans-serif;
+  font-weight: 800;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  font-size: 9px;
+  color: #f1f3f7;
+  background: linear-gradient(180deg, #0a0a0b 0%, #0c0c0d 100%);
+  padding: 0 8px;
+  display: inline-block;
+  position: absolute;
+  top: -6px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  line-height: 12px;
+}
+/* Variant that floats label at top-left for very narrow panels */
+.hw-section-label--left {
+  left: 10px;
+  transform: none;
+}
+
+/* Smaller labels for sub-controls inside a panel ("Gain", "Frequency",
+   "M/C Level"). These are silkscreened directly on the chassis below the
+   knob, in a smaller condensed face. */
+.hw-label {
+  font-family: 'Inter', sans-serif;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  font-size: 9px;
+  color: #d6d9e0;
+  text-shadow: 0 1px 0 rgba(0,0,0,0.6);
+  text-align: center;
+}
+.hw-label-sm {
+  font-family: 'Inter', sans-serif;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  font-size: 7.5px;
+  color: #8993a6;
+}
+.hw-label-knob {
+  font-family: 'Inter', sans-serif;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  font-size: 7.5px;
+  color: #b9c1d3;
+  text-align: center;
+}
+
+/* ============================================================
+   Hardware-style fader (channel strip range)
+   100mm motorized fader with chrome cap. The slot is recessed
+   into the chassis — black inside with a very faint inner edge.
+   ============================================================ */
+input[type='range'].hw-fader {
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
+  width: 26px;
+  writing-mode: vertical-lr;
+  direction: rtl;
+}
+input[type='range'].hw-fader::-webkit-slider-runnable-track {
+  width: 4px;
+  background: linear-gradient(to right, transparent 46%, #050608 46%, #050608 54%, transparent 54%);
+  border-radius: 2px;
+}
+input[type='range'].hw-fader::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  height: 38px;
+  width: 26px;
+  background:
+    /* Top half: bright chrome gradient. Hard 1px black grip line at the
+       middle simulates the moulded indicator, then a darker lower half. */
+    linear-gradient(180deg,
+      #fafbfd 0%,
+      #d3d7df 22%,
+      #99a0ad 44%,
+      #181a20 47%,
+      #050608 49%,
+      #181a20 51%,
+      #2a2f38 56%,
+      #14171c 100%);
+  border: 1px solid #050608;
+  border-radius: 2px;
+  margin-left: -11px;
+  cursor: ns-resize;
+  box-shadow:
+    0 2px 3px rgba(0, 0, 0, 0.95),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    inset -1px 0 0 rgba(0, 0, 0, 0.4),
+    inset 1px 0 0 rgba(0, 0, 0, 0.4),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.5);
+}
+
+/* Legacy fader class — kept for any callers that still use it */
+input[type='range'].fader {
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
+  height: 100%;
+  width: 28px;
+  writing-mode: vertical-lr;
+  direction: rtl;
+}
+input[type='range'].fader::-webkit-slider-runnable-track {
+  width: 6px;
+  background: linear-gradient(to top, #1f2734 0%, #1f2734 75%, #2a3445 75%, #2a3445 100%);
+  border-radius: 3px;
+}
+input[type='range'].fader::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  height: 32px;
+  width: 28px;
+  background: linear-gradient(to bottom, #e2e6ef, #8993a6 50%, #5a6577 50%, #2a3445);
+  border: 1px solid #0a0d12;
+  border-radius: 4px;
+  margin-left: -11px;
+  cursor: ns-resize;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+}
+
+/* ============================================================
+   Touchscreen — recessed LCD with a glass face.
+   We layer a subtle horizontal scan-line texture + edge glow for
+   that "real LCD" feel.
+   ============================================================ */
+.hw-screen {
+  position: relative;
+  background:
+    radial-gradient(ellipse at top, #0d1626 0%, #050810 60%, #02040a 100%);
+  border: 1px solid #1a1d22;
+  box-shadow:
+    inset 0 0 0 1px #050608,
+    inset 0 0 26px rgba(0,0,0,0.85),
+    0 0 0 1px #1f2734,
+    0 0 0 3px #050608;
+}
+.hw-screen::after {
+  /* Scan-lines and a faint top-edge glow to fake the LCD look */
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 255, 255, 0.018) 0,
+      rgba(255, 255, 255, 0.018) 1px,
+      transparent 1px,
+      transparent 3px
+    ),
+    radial-gradient(ellipse at top, rgba(125, 211, 252, 0.05) 0%, transparent 50%);
+  border-radius: inherit;
+}
+.hw-screen > * { position: relative; z-index: 1; }
+
+/* Pulse effect for active LEDs (mute / solo) */
+@keyframes led-pulse {
+  0%, 100% { filter: brightness(1); }
+  50%      { filter: brightness(1.18); }
+}
+.hw-led-pulse {
+  animation: led-pulse 2.4s ease-in-out infinite;
+}
+
+/* ============================================================
+   Agent chat — slide-up entry + typing-dot animation
+   ============================================================ */
+@keyframes agent-slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes agent-typing-bounce {
+  0%, 80%, 100% {
+    opacity: 0.3;
+    transform: translateY(0);
+  }
+  40% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+}
+.agent-typing-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #60a5fa;
+  animation: agent-typing-bounce 1.2s ease-in-out infinite;
+}
+
+/* LED status pip */
+.hw-led {
+  width: 6px; height: 6px; border-radius: 50%;
+  display: inline-block;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.3), 0 0 4px currentColor;
+}
+
+/* Channel strip column — sits inside the fader bay. The bay reads as a
+   single continuous black slab, so we DON'T draw column borders between
+   strips. The strips just sit side-by-side on the same surface, exactly
+   like the photo. */
+.hw-strip {
+  background: transparent;
+  position: relative;
+}
+
+/* Selection ring */
+@keyframes pulse-ring {
+  0% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.5); }
+  70% { box-shadow: 0 0 0 6px rgba(59, 130, 246, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0); }
+}
+.selected-ring { animation: pulse-ring 2s infinite; }
+
+button { font-family: inherit; }
+
+/* ============================================================
+   v2 — Modern navigation chrome
+   Two-tier grouped nav (TabBar.tsx). The primary row carries the
+   five task groups; the secondary row carries the sub-tabs of the
+   active group. Styled to read as a clean, contemporary app shell
+   sitting above the deliberately-skeuomorphic console surfaces.
+   ============================================================ */
+.mm-nav {
+  background: linear-gradient(180deg, #0e1218 0%, #0a0c10 100%);
+  border-bottom: 1px solid #1c2431;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.02);
+}
+.mm-nav-primary {
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+  padding: 6px 8px 0 8px;
+}
+.mm-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px;
+  border-radius: 8px 8px 0 0;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: #8b95a7;
+  background: transparent;
+  border: 1px solid transparent;
+  border-bottom: none;
+  cursor: pointer;
+  transition: color 140ms ease, background 140ms ease, transform 140ms ease;
+}
+.mm-group:hover {
+  color: #cdd4e2;
+  background: rgba(255, 255, 255, 0.03);
+}
+.mm-group-icon {
+  display: inline-flex;
+  transition: transform 160ms cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+.mm-group:hover .mm-group-icon { transform: translateY(-1px); }
+.mm-group-on,
+.mm-group-on:hover {
+  color: #e8ecf5;
+  background: linear-gradient(180deg, rgba(59, 130, 246, 0.16) 0%, rgba(59, 130, 246, 0.05) 100%);
+  border-color: #26324a;
+  border-bottom: none;
+}
+.mm-nav-secondary {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 10px;
+  min-height: 34px;
+  background: linear-gradient(180deg, rgba(59, 130, 246, 0.05) 0%, transparent 100%);
+  border-top: 1px solid #161d28;
+}
+.mm-subtab {
+  position: relative;
+  padding: 8px 12px 7px 12px;
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: #74809a;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: color 130ms ease;
+}
+.mm-subtab:hover { color: #cdd4e2; }
+.mm-subtab-on { color: #ffffff; }
+.mm-subtab-on::after {
+  content: '';
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 0;
+  height: 2px;
+  border-radius: 2px 2px 0 0;
+  background: linear-gradient(90deg, #3b82f6 0%, #60a5fa 100%);
+  box-shadow: 0 0 8px rgba(59, 130, 246, 0.6);
+}
+
+/* ============================================================
+   v2 — Global polish: focus visibility + smoother interactions
+   ============================================================ */
+:where(button, [role='button'], a, input, select, textarea):focus-visible {
+  outline: 2px solid rgba(96, 165, 250, 0.75);
+  outline-offset: 1px;
+  border-radius: 3px;
+}
+/* Keyboard-nav users get a clear ring; mouse users don't see it thanks to
+   :focus-visible. Applies app-wide without touching individual components. */
+
+/* Reusable modern surfaces for new/updated chrome (welcome, guides). */
+.mm-card {
+  background: linear-gradient(180deg, #12161d 0%, #0e1116 100%);
+  border: 1px solid #1f2734;
+  border-radius: 12px;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+.mm-card-interactive {
+  cursor: pointer;
+  transition: border-color 150ms ease, transform 150ms ease, box-shadow 150ms ease, background 150ms ease;
+}
+.mm-card-interactive:hover {
+  border-color: rgba(59, 130, 246, 0.55);
+  background: linear-gradient(180deg, #151b25 0%, #0f131a 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(59, 130, 246, 0.15);
+}
+.mm-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+/* Respect reduced-motion preferences across all the new animations. */
+@media (prefers-reduced-motion: reduce) {
+  .mm-group, .mm-group-icon, .mm-subtab, .mm-card-interactive,
+  .agent-typing-dot, .hw-led-pulse, .selected-ring {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ---- Sheet view (printable) — kept from before -------------------------- */
+.sheet-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+}
+.sheet-table thead th {
+  text-align: left;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 9px;
+  font-weight: 600;
+  color: #94a3b8;
+  background: #1f2734;
+  padding: 4px 6px;
+  border-bottom: 1px solid #3a4659;
+}
+.sheet-table tbody td {
+  padding: 3px 6px;
+  border-bottom: 1px solid #1f2734;
+  vertical-align: middle;
+}
+.sheet-table tbody tr:hover { background: rgba(59, 130, 246, 0.05); }
+
+@media print {
+  html, body, #root, .sheet-root, .sheet-page {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+  header, nav, .sheet-toolbar { display: none !important; }
+  body .fader-bank-print-hide { display: none !important; }
+  .sheet-page { padding: 0 !important; max-width: none !important; }
+  .sheet-table { font-size: 10px; }
+  .sheet-table thead th {
+    background: #e5e7eb !important;
+    color: #1f2937 !important;
+    border-bottom: 1px solid #6b7280 !important;
+  }
+  .sheet-table tbody td {
+    border-bottom: 1px solid #d1d5db !important;
+    color: #111827 !important;
+  }
+  section { break-inside: avoid; page-break-inside: avoid; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

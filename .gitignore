@@ -1,0 +1,28 @@
+node_modules/
+dist/
+dist2/
+.DS_Store
+*.log
+.env
+.env.local
+.vite
+
+# Rust / Tauri build output (hundreds of MB, incl. the .dmg/.app bundles)
+src-tauri/target/
+
+# TypeScript incremental build cache
+tsconfig.tsbuildinfo
+
+# Vite temp config artifacts
+vite.config.ts.timestamp-*.mjs
+
+# Personal / local-only files (kept on disk, never committed)
+ElevenLabs_Prep_Course.html
+dashboard.html
+INPUT LIST.scn
+MixMe.pdf
+MixMe.html
+_jsondemo.ts
+.claude/
+nohup.out
+.git-backup-may29/

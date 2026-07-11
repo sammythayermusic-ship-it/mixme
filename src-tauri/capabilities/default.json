@@ -1,0 +1,13 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Default capability set for the MixMe main window — exposes core APIs (event, window) plus the dialog and fs plugins so the renderer can drive native open/save dialogs and read selected files. The custom OSC commands defined in osc_bridge.rs are surfaced through the standard Tauri command pipeline and don't need an entry here.",
+  "windows": ["main"],
+  "permissions": [
+    "core:default",
+    "dialog:default",
+    "fs:default",
+    "fs:allow-read-text-file",
+    "fs:allow-write-text-file"
+  ]
+}
