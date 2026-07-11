@@ -6,6 +6,8 @@ MixMe lets front-of-house engineers build, edit, and validate complete console s
 
 Built with React, TypeScript, and a Rust/Tauri desktop shell. ~57,000 lines of application TypeScript, ~19,000 lines of tests, 1,200 lines of Rust.
 
+![MixMe console view — channel strip editor, EQ curve, and fader bank](docs/screenshot.png)
+
 ## Why
 
 Editing an M32R scene normally requires standing at the console. MixMe recreates the console's full parameter model in software with a lossless `.scn` parser/writer, so a show can be programmed on a laptop — channel names, gates, compressors, EQ curves, mix sends, cues, mute groups — and loaded onto the desk exactly as written.
